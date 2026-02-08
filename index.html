@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Library Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f4f6f8;
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    input, button {
+      margin: 5px 0;
+      padding: 8px;
+      width: 250px;
+    }
+
+    button {
+      cursor: pointer;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    ul {
+      margin-top: 10px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📚 Library Assistant</h2>
+
+  <input type="text" id="title" placeholder="Book Title" required />
+  <br />
+  <input type="text" id="author" placeholder="Author Name" required />
+  <br />
+  <button onclick="addBook()">Add Book</button>
+
+  <h3>Available Books</h3>
+  <ul id="bookList"></ul>
+
+  <script>
+    async function addBook() {
+      const title = document.getElementById("title").value.trim();
+      const author = document.getElementById("author").value.trim();
+
+      if (!title || !author) {
+        alert("Please enter both title and author");
+        return;
+      }
+
+      await fetch("/add-book", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, author }),
+      });
+
+      document.getElementById("title").value = "";
+      document.getElementById("author").value = "";
+
+      loadBooks();
+    }
+
+    async function loadBooks() {
+      const res = await fetch("/books");
+      const books = await res.json();
+
+      const list = document.getElementById("bookList");
+      list.innerHTML = "";
+
+      books.forEach(book => {
+        const li = document.createElement("li");
+        li.textContent
