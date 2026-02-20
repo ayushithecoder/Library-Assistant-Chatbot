@@ -57,3 +57,7 @@ Using Git for version control
 💬 Convert into chatbot-style interface
 
 🎨 Enhanced UI/UX design
+
+<img width="1087" height="817" alt="Screenshot 2026-02-20 230455" src="https://github.com/user-attachments/assets/8c253e03-1ebd-44a4-8709-8fea89bcb952" />
+
+
