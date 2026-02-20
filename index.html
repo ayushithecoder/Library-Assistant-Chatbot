@@ -1,89 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Library Assistant</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      padding: 20px;
-      background-color: #f4f6f8;
-    }
-
-    h2 {
-      color: #333;
-    }
-
-    input, button {
-      margin: 5px 0;
-      padding: 8px;
-      width: 250px;
-    }
-
-    button {
-      cursor: pointer;
-      background-color: #4CAF50;
-      color: white;
-      border: none;
-    }
-
-    button:hover {
-      background-color: #45a049;
-    }
-
-    ul {
-      margin-top: 10px;
-    }
-
-    li {
-      margin-bottom: 5px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>Library Assistant Chatbot</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f6d365, #fda085);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+        h2 { margin-bottom: 20px; color: #333; }
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+        button {
+            background: #f6d365;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #fda085; }
+        #response { margin-top: 15px; font-weight: bold; color: #333; }
+    </style>
 </head>
 <body>
+    <div class="chat-container">
+        <h2>Library Assistant Chatbot</h2>
 
-  <h2>📚 Library Assistant</h2>
+        <!-- Admin adds new books -->
+        <form id="addBookForm">
+            <input type="text" name="title" placeholder="Book Title" required>
+            <input type="text" name="author" placeholder="Author" required>
+            <input type="number" name="copies" placeholder="Number of Copies" required min="0">
+            <button type="submit">Add Book</button>
+        </form>
+        <p id="bookMsg"></p>
 
-  <input type="text" id="title" placeholder="Book Title" required />
-  <br />
-  <input type="text" id="author" placeholder="Author Name" required />
-  <br />
-  <button onclick="addBook()">Add Book</button>
+        <hr>
 
-  <h3>Available Books</h3>
-  <ul id="bookList"></ul>
+        <!-- Chatbot query -->
+        <form id="chatForm">
+            <input type="text" name="question" placeholder="Ask about a book..." required>
+            <button type="submit">Ask</button>
+        </form>
+        <p id="response"></p>
+    </div>
 
-  <script>
-    async function addBook() {
-      const title = document.getElementById("title").value.trim();
-      const author = document.getElementById("author").value.trim();
+    <script>
+        const addBookForm = document.getElementById("addBookForm");
+        const bookMsg = document.getElementById("bookMsg");
 
-      if (!title || !author) {
-        alert("Please enter both title and author");
-        return;
-      }
+        addBookForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(addBookForm).entries());
+            const response = await fetch("/addBook", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const result = await response.text();
+            bookMsg.innerText = result;
+            addBookForm.reset();
+        });
 
-      await fetch("/add-book", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ title, author }),
-      });
+        const chatForm = document.getElementById("chatForm");
+        const responseField = document.getElementById("response");
 
-      document.getElementById("title").value = "";
-      document.getElementById("author").value = "";
+        chatForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(chatForm).entries());
+            responseField.innerText = "Processing... ⏳";
 
-      loadBooks();
-    }
+            const res = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
 
-    async function loadBooks() {
-      const res = await fetch("/books");
-      const books = await res.json();
-
-      const list = document.getElementById("bookList");
-      list.innerHTML = "";
-
-      books.forEach(book => {
-        const li = document.createElement("li");
-        li.textContent
+            const result = await res.text();
+            responseField.innerText = result;
+            chatForm.reset();
+        });
+    </script>
+</body>
+</html>

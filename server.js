@@ -1,40 +1,62 @@
+// server.js
 const express = require("express");
+const bodyParser = require("body-parser");
 const path = require("path");
-const connectDB = require("./connection");
-const mongoose = require("mongoose");
+const cors = require("cors");
+
+const Book = require("./models/Books");
+require("./connection"); // connect to DB
 
 const app = express();
 const PORT = 3000;
 
-connectDB();
+app.use(cors());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
-
-const bookSchema = new mongoose.Schema({
-  title: String,
-  author: String,
+// Serve frontend
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
 });
 
-const Book = mongoose.model("Book", bookSchema);
-
-app.post("/add-book", async (req, res) => {
-  const { title, author } = req.body;
-
-  try {
-    const newBook = new Book({ title, author });
-    await newBook.save();
-    res.status(201).json({ message: "Book added successfully" });
-  } catch (err) {
-    res.status(500).json({ error: "Failed to add book" });
-  }
+// Add a new book (admin functionality)
+app.post("/addBook", async (req, res) => {
+    try {
+        const { title, author, copies } = req.body;
+        const newBook = new Book({ title, author, copies });
+        await newBook.save();
+        res.send("Book added successfully ✅");
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Error adding book ❌");
+    }
 });
 
-app.get("/books", async (req, res) => {
-  const books = await Book.find();
-  res.json(books);
+// Chatbot query: ask about a book
+app.post("/ask", async (req, res) => {
+    try {
+        const { question } = req.body;
+        const lowerCaseQuestion = question.toLowerCase();
+
+        // Check for book title keywords
+        const books = await Book.find();
+        let response = "Sorry, I couldn't find that book ❌";
+
+        for (let book of books) {
+            if (lowerCaseQuestion.includes(book.title.toLowerCase())) {
+                response = `📖 "${book.title}" by ${book.author} - Copies Available: ${book.copies}`;
+                break;
+            }
+        }
+
+        res.send(response);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Error processing query ❌");
+    }
 });
 
+// Start server
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`🚀 Library Assistant running at http://localhost:${PORT}`);
 });
